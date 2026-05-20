@@ -10,13 +10,12 @@ WINDOW_WIDTH = SLOT_WIDTH * 4 + PADDING * 2 + SPACE * 2
 WINDOW_HEIGHT = 3 * SLOT_HEIGHT + PADDING * 2
 
 POS_SLOTS : dict[int | str, str] = {
-    1: "🍇",
-    2: "🍇",
-    3: "🍇",
-    4: "🍒",
-    5: "🍒",
-    6: "💎",
-    "another": "🍒",
+    'grape': "🍇",
+    'cherry': "🍒",
+    'diamond': "💎",
+    'BAR': "🎰",
+    'gold_bell': "🔔",
+    'seven': "7️⃣",
 }
     
 
@@ -29,7 +28,7 @@ def make_slot() -> ft.Container:
         border_radius=10,
         alignment=ft.Alignment.CENTER,
         content=ft.Text(
-            POS_SLOTS[random.randint(1, 6)],
+            POS_SLOTS[random.choice(list(POS_SLOTS.keys()))],
             size=60,
         ),
     )
@@ -43,16 +42,30 @@ def main(page: ft.Page):
     page.window.resizable = False
     page.vertical_alignment = ft.MainAxisAlignment.CENTER
 
-    page.add(ft.Row(
-        controls=[
-            make_slot(),
-            make_slot(),
-            make_slot(),
-        ],
-        alignment=ft.MainAxisAlignment.CENTER,
-        spacing=SPACE,
-    ),
+    def roll_slots(_e) -> None:
+        for control in page.controls[0].controls[0].controls:
+            control.content.value = POS_SLOTS[random.choice(list(POS_SLOTS.keys()))]
+            control.update()
+
+    roll_btn = ft.Button(
+        content="ROLL", on_click=roll_slots, width=145
     )
 
+    page.add(ft.Column(
+        controls=[
+                ft.Row(
+                controls=[
+                    make_slot(),
+                    make_slot(),
+                    make_slot(),
+                ],
+                alignment=ft.MainAxisAlignment.CENTER,
+                spacing=SPACE,
+            ),
+            roll_btn,
+        ],
+        horizontal_alignment=ft.MainAxisAlignment.CENTER,
+        )
+    )
 
 ft.run(main)
